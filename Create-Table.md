@@ -1,4 +1,4 @@
-This page assumes you are familiar with Kudu's [schema design](https://kudu.apache.org/docs/schema_design.html).
+This page assumes you are familiar with Kudu's [schema design](https://kudu.apache.org/docs/schema_design.html). This page only shows the C# client usage, refer to Kudu's documentation for an explanation of column types, partitioning, etc.
 Note that in this client, columns are created nullable by default.
 
 # Create a Table
@@ -54,7 +54,7 @@ var builder = new TableBuilder("table_name")
 | .NET     | 79228162514264337593543950335           |
 
 ## Partitioning
-This document doesn't explain when to use different partition strategies. See These examples come from that document. They all assume this table:
+This document doesn't explain when to use different partition strategies. See Kudu's Kudu's [schema design](https://kudu.apache.org/docs/schema_design.html) for that. These examples come from that document. They all assume this table:
 
 ```
 CREATE TABLE metrics (
@@ -160,7 +160,7 @@ var builder = new TableBuilder("metrics")
 In the example above, the table is hash partitioned on `host` into 4 buckets, and hash partitioned on `metric` into 3 buckets, resulting in 12 tablets.
 
 ## Partitioning Examples from Apache Impala
-Here are some examples from creating tables with Apache Impala, taken from [using Impala with Kudu](https://kudu.apache.org/docs/kudu_impala_integration.html)
+Here are some examples from creating tables with Apache Impala, taken from [using Impala with Kudu](https://kudu.apache.org/docs/kudu_impala_integration.html).
 
 ### Simple Hash Partitioning
 This table is distributed into 16 partitions by hashing the id column.
