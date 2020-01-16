@@ -54,7 +54,7 @@ var builder = new TableBuilder("table_name")
 | .NET     | 79228162514264337593543950335           |
 
 ## Partitioning
-This document doesn't explain when to use different partition strategies. See Kudu's Kudu's [schema design](https://kudu.apache.org/docs/schema_design.html) for that. These examples come from that document. They all assume this table:
+This document doesn't explain when to use different partition strategies. See Kudu's Kudu's [schema design](https://kudu.apache.org/docs/schema_design.html#partitioning) for that. These examples come from that document. They all assume this table:
 
 ```
 CREATE TABLE metrics (
@@ -160,28 +160,9 @@ var builder = new TableBuilder("metrics")
 In the example above, the table is hash partitioned on `host` into 4 buckets, and hash partitioned on `metric` into 3 buckets, resulting in 12 tablets.
 
 ## Partitioning Examples from Apache Impala
-Here are some examples from creating tables with Apache Impala, taken from [using Impala with Kudu](https://kudu.apache.org/docs/kudu_impala_integration.html).
+Below are some examples from creating tables with Apache Impala, taken from [using Impala with Kudu](https://kudu.apache.org/docs/kudu_impala_integration.html).
 
-### Simple Hash Partitioning
-This table is distributed into 16 partitions by hashing the id column.
-```sql
-CREATE TABLE my_first_table (
-  id BIGINT,
-  name STRING,
-  PRIMARY KEY(id)
-)
-PARTITION BY HASH PARTITIONS 16
-STORED AS KUDU;
-```
-C#
-```csharp
-var builder = new TableBuilder("my_first_table")
-    .AddColumn("id", KuduType.Int64, opt => opt.Key(true))
-    .AddColumn("name", KuduType.String)
-    .AddHashPartitions(16, "id");
-```
-
-### Range Partitioning
+### Partition by Range
 ```sql
 CREATE TABLE cust_behavior (
   _id BIGINT PRIMARY KEY
@@ -212,4 +193,75 @@ var builder = new TableBuilder("cust_behavior")
     {
         lower.SetInt64("id", 1439566253755);
     });
+```
+
+### Partition by Exact Ranges
+```sql
+CREATE TABLE customers (
+  state STRING,
+  name STRING,
+  purchase_count int,
+  PRIMARY KEY (state, name)
+)
+PARTITION BY RANGE (state)
+(
+  PARTITION VALUE = 'al',
+  PARTITION VALUE = 'ak',
+  PARTITION VALUE = 'ar',
+  PARTITION VALUE = 'wv',
+  PARTITION VALUE = 'wy'
+)
+STORED AS KUDU;
+```
+C#
+```csharp
+var builder = new TableBuilder("customers")
+    .AddColumn("state", KuduType.String, opt => opt.Key(true))
+    .AddColumn("name", KuduType.String, opt => opt.Key(true))
+    .AddColumn("purchase_count", KuduType.Int32)
+    .SetRangePartitionColumns("state")
+    .AddRangePartition(row => row.SetString("state", "al"))
+    .AddRangePartition(row => row.SetString("state", "ak"))
+    .AddRangePartition(row => row.SetString("state", "ar"))
+    .AddRangePartition(row => row.SetString("state", "wv"))
+    .AddRangePartition(row => row.SetString("state", "wy"));
+```
+
+### Partition by Hash and Range
+
+```sql
+CREATE TABLE cust_behavior (
+  id BIGINT,
+  sku STRING,
+  PRIMARY KEY (id, sku)
+)
+PARTITION BY HASH (id) PARTITIONS 4,
+RANGE (sku)
+(
+  PARTITION VALUES < 'g',
+  PARTITION 'g' <= VALUES < 'o',
+  PARTITION 'o' <= VALUES < 'u',
+  PARTITION 'u' <= VALUES
+)
+STORED AS KUDU;
+```
+C#
+```csharp
+var builder = new TableBuilder("cust_behavior")
+    .AddColumn("id", KuduType.Int64, opt => opt.Key(true))
+    .AddColumn("sku", KuduType.String, opt => opt.Key(true))
+    .AddHashPartitions(4, "id")
+    .SetRangePartitionColumns("sku")
+    .AddRangePartition((lower, upper) => upper.SetString("sku", "g"))
+    .AddRangePartition((lower, upper) =>
+    {
+        lower.SetString("sku", "g");
+        upper.SetString("sku", "o");
+    })
+    .AddRangePartition((lower, upper) =>
+    {
+        lower.SetString("sku", "o");
+        upper.SetString("sku", "u");
+    })
+    .AddRangePartition((lower, upper) => lower.SetString("sku", "u"));
 ```
