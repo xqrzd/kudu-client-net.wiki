@@ -45,8 +45,8 @@ var builder = new TableBuilder("table_name")
 
 > Note: Kudu's 128 bit decimal has more precision than .NET's 96 bit decimal. This isn't an issue when writing
 > data, as a Kudu 128 bit decimal can store any .NET decimal (ignoring scale). However, when reading data from
-> Kudu that was written from another source, the .NET decimal may not be able to store it. Currently decimals
-> that are too large are silently truncated.
+> Kudu that was written from another source, the .NET decimal may not be able to store it. An OverflowException
+> is thrown in this case. RowResult.GetRawFixed can be used to retrieve the raw value.
 
 | Platform | Max Unscaled Decimal                    |
 | -------- | --------------------------------------- |
