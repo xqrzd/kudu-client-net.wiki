@@ -10,7 +10,9 @@ KuduClient client = KuduClient.NewBuilder("localhost:7051,localhost:7151,localho
 Connecting to a secure Kudu cluster requires either Kerberos or token authentication. Tokens can only be obtained by clients that have already authenticated using Kerberos. Read more about Kudu security [here](https://kudu.apache.org/docs/security.html).
 
 ### Kerberos
-The client will automatically select an appropriate Kerberos ticket from the cache and use it. The client will use an SPN in the format `kudu/{hostname}`, where hostname is the FQDN of the given master addresses, or in the case of tablet servers, the FQDN of the advertised address.
+When connecting to a secure Kudu cluster, it's important that the master hostname which the client is created with matches the Kerberos hostname. The client will automatically select an appropriate Kerberos ticket from the cache and use it.
+
+Typically kinit is used on Linux and macOS to obtain a Kerberos ticket-granting ticket. On Windows, consider using a MSA (managed service account) to automatically keep the application's credentials up-to-date.
 
 ### Token
 After authenticating to a secure cluster, the client will automatically request an authentication token from the Kudu master. This token can be exported, to allow an application without Kerberos credentials to connect to a secure cluster:
