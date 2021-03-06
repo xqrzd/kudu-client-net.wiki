@@ -53,6 +53,16 @@ var builder = new TableBuilder("table_name")
 | Kudu     | 99999999999999999999999999999999999999  |
 | .NET     | 79228162514264337593543950335           |
 
+### Add a Varchar Column
+Varchar columns require a length. Values with characters greater than the limit will be truncated. This value must be between 1 and 65535 and has no default. More info is available in Kudu's [varchar schema design](https://kudu.apache.org/docs/schema_design.html#varchar).
+
+```csharp
+var builder = new TableBuilder("table_name")
+    .AddColumn("key_1", KuduType.Int32, opt => opt.Key(true))
+    .AddColumn("varchar", KuduType.Varchar, opt => opt
+        .VarcharAttributes(length: 100));
+```
+
 ## Partitioning
 This document doesn't explain when to use different partition strategies. See Kudu's Kudu's [schema design](https://kudu.apache.org/docs/schema_design.html#partitioning) for that. These examples come from that document. They all assume this table:
 
@@ -195,7 +205,7 @@ var builder = new TableBuilder("cust_behavior")
     });
 ```
 
-### Partition by Exact Ranges
+### Partition by Single Key
 ```sql
 CREATE TABLE customers (
   state STRING,
