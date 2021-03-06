@@ -205,7 +205,7 @@ var builder = new TableBuilder("cust_behavior")
     });
 ```
 
-### Partition by Single Key
+### Partition by Single Value Range
 ```sql
 CREATE TABLE customers (
   state STRING,
