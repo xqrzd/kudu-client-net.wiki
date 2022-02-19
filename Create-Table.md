@@ -1,8 +1,6 @@
+# Create a Table
 This page assumes you are familiar with Kudu's [schema design](https://kudu.apache.org/docs/schema_design.html). This page only shows the C# client usage, refer to Kudu's documentation for an explanation of column types, partitioning, etc.
 Note that in this client, columns are created nullable by default.
-
-# Create a Table
-This library uses a fluent table builder. Start by making a new `TableBuilder`, specifying the table name.
 
 ## Add Columns
 
@@ -25,9 +23,9 @@ await client.CreateTableAsync(builder);
 
 ### Add a Decimal Column
 Decimal columns require an extra piece of configuration: `precision` and `scale`. You can read more about these values in Kudu's [decimal schema design](https://kudu.apache.org/docs/schema_design.html#decimal).
-* Decimal32: values with precision of 9 or less
-* Decimal64: values with precision of 10 through 18
-* Decimal128: values with precision greater than 18
+* **Decimal32**: values with precision of 9 or less
+* **Decimal64**: values with precision of 10 through 18
+* **Decimal128**: values with precision greater than 18
 
 ```csharp
 var builder = new TableBuilder("table_name")
@@ -87,6 +85,7 @@ var builder = new TableBuilder("metrics")
 ### Range Partitioning
 
 A natural way to partition the metrics table is to range partition on the time column. Let’s assume that we want to have a partition per year, and the table will hold data for 2014, 2015, and 2016. There are at least two ways that the table could be partitioned: with unbounded range partitions, or with bounded range partitions.
+
 ![](https://kudu.apache.org/docs/images/range-partitioning-example.png)
 
 First, specify which column(s) should be included in the range partition, using `SetRangePartitionColumns`.
@@ -124,6 +123,7 @@ The second example (in green) uses a range partition bound of `[(2014-01-01), (2
 ### Hash Partitioning
 
 Another way of partitioning the `metrics` table is to hash partition on the `host` and `metric` columns.
+
 ![](https://kudu.apache.org/docs/images/hash-partitioning-example.png)
 
 ```csharp
@@ -137,6 +137,7 @@ In the example above, the `metrics` table is hash partitioned on the `host` and 
 ### Hash and Range Partitioning
 
 Hash partitioning is good at maximizing write throughput, while range partitioning avoids issues of unbounded tablet growth. Both strategies can take advantage of partition pruning to optimize scans in different scenarios. Using multilevel partitioning, it is possible to combine the two strategies in order to gain the benefits of both, while minimizing the drawbacks of each.
+
 ![](https://kudu.apache.org/docs/images/hash-range-partitioning-example.png)
 
 ```csharp
@@ -158,6 +159,7 @@ In the example above, range partitioning on the `time` column is combined with h
 ### Hash and Hash Partitioning
 
 Kudu can support any number of hash partitioning levels in the same table, as long as the levels have no hashed columns in common.
+
 ![](https://kudu.apache.org/docs/images/hash-hash-partitioning-example.png)
 
 ```csharp
