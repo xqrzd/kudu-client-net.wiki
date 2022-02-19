@@ -1,4 +1,3 @@
-# Create a Client
 `KuduClient.NewBuilder` takes a comma separated list of Kudu master addresses. The port defaults to 7051 if not supplied. When done configuring the builder, call `Build` to create a client. 
 ```csharp
 KuduClient client = KuduClient.NewBuilder("localhost:7051,localhost:7151,localhost:7251")
