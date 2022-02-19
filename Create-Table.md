@@ -1,4 +1,3 @@
-# Create a Table
 This page assumes you are familiar with Kudu's [schema design](https://kudu.apache.org/docs/schema_design.html). This page only shows the C# client usage, refer to Kudu's documentation for an explanation of column types, partitioning, etc.
 Note that in this client, columns are created nullable by default.
 
